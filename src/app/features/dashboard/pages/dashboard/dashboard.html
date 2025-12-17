@@ -1,0 +1,120 @@
+<header
+  class="fixed top-0 inset-x-0 h-16 bg-white/95 backdrop-blur-sm border-b border-gray-200/50 z-50 flex items-center justify-between px-6 shadow-sm font-serif"
+>
+  <div class="flex justify-between items-center w-full">
+    <div>
+      @if(authService.user()){
+      <span class="text-2xl">Bienvenido {{ authService.user()?.name }}</span>
+      } @else {
+      <span>Cargando...</span>
+      }
+    </div>
+
+    <button
+      class="cursor-pointer rounded-lg bg-sky-500 text-white p-2"
+      (click)="authService.closeSession()"
+    >
+      Logout
+    </button>
+  </div>
+</header>
+<main class="h-screen mt-[100px] p-8">
+  <div class="mb-6 flex justify-between items-center">
+    <h2 class="text-2xl font-bold">Registros de colaboradores</h2>
+    <button
+      onclick="document.getElementById('fileInput').click()"
+      class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+    >
+      <span>Crear nuevo colaborador</span>
+    </button>
+  </div>
+
+  <input
+    id="fileInput"
+    type="file"
+    accept="image/*"
+    (change)="onFileSelected($event)"
+    class="hidden"
+  />
+
+  @if (selectedFile) {
+  <div class="mb-6 bg-white rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold mb-4">Vista previa</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        @if (previewUrl) {
+        <img [src]="previewUrl" alt="Preview" class="w-full h-auto rounded border" />
+        }
+        <p class="mt-2 text-sm text-gray-600">{{ selectedFile.name }}</p>
+      </div>
+      <div class="flex flex-col justify-center gap-4">
+        <button
+          (click)="onUpload()"
+          [disabled]="isUploading"
+          class="bg-sky-500 hover:bg-sky-600 text-white px-6 py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          @if (isUploading) {
+          <div class="flex items-center justify-center gap-2">
+            <div
+              class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
+            ></div>
+            <span>Procesando...</span>
+          </div>
+          } @else {
+          <span>Procesar INE</span>
+          }
+        </button>
+
+        <button
+          (click)="clearForm()"
+          [disabled]="isUploading"
+          class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-3 rounded-lg disabled:opacity-50"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+            ID colaborador
+          </th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Apellidos</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Municipio</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Localidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (colabService.colaboradores()?.length === 0) {
+        <tr>
+          <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+            No hay registros. Sube una INE para comenzar.
+          </td>
+        </tr>
+        } @else { @for (colaborador of colabService.colaboradores(); track colaborador.id) {
+        <tr class="border-b hover:bg-gray-50">
+          <td class="px-6 py-4">{{ colaborador.id }}</td>
+          <td class="px-6 py-4">{{ colaborador.nombre }}</td>
+          <td class="px-6 py-4">{{ colaborador.apellidos }}</td>
+          <td class="px-6 py-4">{{ colaborador.estado }}</td>
+          <td class="px-6 py-4">{{ colaborador.municipio }}</td>
+          <td class="px-6 py-4">{{ colaborador.localidad }}</td>
+
+          <!-- <td class="px-6 py-4">
+            <button class="text-blue-500 hover:text-blue-700 mr-2">Ver</button>
+            <button class="text-red-500 hover:text-red-700">Eliminar</button>
+          </td> -->
+        </tr>
+        } }
+      </tbody>
+    </table>
+  </div>
+</main>
